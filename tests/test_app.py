@@ -1,3 +1,5 @@
+import os
+
 import pygame
 
 import config
@@ -104,3 +106,38 @@ def test_app_with_its_own_settings_leaves_the_config_module_alone(monkeypatch, t
         gc.collect()
         pygame.quit()
     assert {name: getattr(config, name) for name in before} == before
+
+
+def test_corrupt_saves_do_not_stop_the_game(make_app):
+    """A truncated or corrupt population file is left out of the start menu, and loading it only shows a message."""
+    from evolution.continuous import autosave_path, populations_dir
+    os.makedirs(populations_dir(), exist_ok=True)
+    bad = os.path.join(populations_dir(), "20260101_000000_casse.npz")
+    for path in (autosave_path(), bad):
+        with open(path, "wb") as f:
+            f.write(b"PK\x03\x04pas un zip")
+    from rendering.ui.startmenu import StartMenu
+    menu = StartMenu(autosave_path(), populations_dir())
+    assert menu.autosave is None and menu.snapshots == []
+    app = make_app(launched=False)
+    app.do("start_continue")               # Corrupt autosave: still on the start screen, no crash
+    assert app.state.setup is not None
+    app.do(f"start_load:{bad}")
+    app.session.last_saved = bad
+    app.session.load_last_population()
+    app.run(max_frames=2)
+
+
+def test_periodic_autosave(make_app):
+    from evolution.continuous import autosave_path, load_population
+    app = make_app(launched=False)
+    session = app.session
+    assert not session.autosave_due(now=session.next_autosave + 1)   # Setup screen: nothing written
+    app.do("start_new")
+    app.do("setup_launch")
+    app.run(max_frames=2)
+    assert not session.autosave_due(now=session.next_autosave - 1)   # Not yet
+    assert session.autosave_due(now=session.next_autosave)
+    assert sum(len(f) for f in load_population(autosave_path()).values()) == len(app.world.creatures)
+    config.AUTOSAVE_MINUTES = 0                                      # Disabled
+    assert not session.autosave_due(now=session.next_autosave + 10 ** 6)

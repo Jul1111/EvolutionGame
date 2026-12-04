@@ -150,6 +150,8 @@ MUTATION_STD = 0.1          # Std of the gaussian noise added to each weight of 
 # Configuration for saving and logging
 SAVE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "saves")
 LOAD_ON_START = True        # The game resumes the population it had when it was closed (saves/autosave.npz)
+AUTOSAVE_MINUTES = 5        # The running population is also written to saves/autosave.npz every N minutes of real
+                            # time, so a crash loses at most that much. 0: only when the game is closed
 LOAD_SETTINGS = True        # Reuse the settings changed from the menu (saves/settings.json). False = values of this
                             # file
 

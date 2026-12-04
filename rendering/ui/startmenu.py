@@ -3,6 +3,7 @@ Charger (a population saved by hand), Nouvelle simulation (settings screen), Qui
 It only reads the save files and returns action names; app/ runs them."""
 import os
 import time
+import zipfile
 
 import numpy as np
 import pygame
@@ -26,7 +27,7 @@ def population_info(path):
                 time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(os.path.getmtime(path)))
             return {"creatures": creatures, "tick": tick, "saved_at": saved_at,
                     "species": [k.split("__", 1)[1] for k in keys]}
-    except (OSError, ValueError, KeyError):
+    except (OSError, ValueError, KeyError, EOFError, zipfile.BadZipFile):   # Corrupt or truncated file: not listed
         return None
 
 

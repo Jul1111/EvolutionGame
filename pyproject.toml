@@ -33,7 +33,7 @@ omit = ["tests/*", ".venv/*", "graphify-out/*"]
 [tool.coverage.report]
 skip_covered = true
 show_missing = true
-fail_under = 80   # Safety net: current coverage is ~83%, a drop below means a new feature without tests
+fail_under = 80   # Safety net: current coverage is ~88%, a drop below means a new feature without tests
 
 [tool.mypy]
 ignore_missing_imports = true   # pygame-ce and numpy are only partly typed

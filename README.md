@@ -1,53 +1,66 @@
+<div align="center">
+
 # EvolutionGame
 
-![Python](https://img.shields.io/badge/python-3.10%2B-blue)
+**Une simulation de sélection naturelle : des créatures à réseau de neurones naissent, mangent, se reproduisent et meurent. Rien n'est appris pendant leur vie, seule l'évolution façonne leur comportement.**
+
+[![tests](https://github.com/Jul1111/EvolutionGame/actions/workflows/ci.yml/badge.svg)](https://github.com/Jul1111/EvolutionGame/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.10%20%E2%86%92%203.14-blue)
 ![pygame-ce](https://img.shields.io/badge/pygame--ce-2.5%2B-green)
-![tests](https://img.shields.io/badge/tests-pytest-informational)
-![license](https://img.shields.io/badge/license-MIT-lightgrey)
+![coverage](https://img.shields.io/badge/couverture-88%25-brightgreen)
+![license](https://img.shields.io/badge/licence-MIT-lightgrey)
 
-Simulation de sélection naturelle en Python : des créatures pilotées par un petit réseau de neurones mangent, se reproduisent et meurent sur un monde torique. Rien n'est appris pendant la vie. Seule la reproduction avec mutation fait évoluer les comportements.
+<img src="docs/images/demo.gif" alt="Une créature suivie par la caméra se déplace parmi la nourriture, les poisons et les obstacles" width="640">
 
-L'objectif : activer un mécanisme évolutif à la fois, et mesurer ce qu'il produit sur plusieurs graines.
+[Démarrage rapide](#démarrage-rapide) · [Fonctionnement](#fonctionnement) · [Expériences](#expériences-sans-affichage) · [Résultats](#résultats) · [Documentation](#documentation)
+
+</div>
+
+---
+
+## Aperçu
+
+Chaque créature voit le monde à travers un cône de vision de 120° et décide de son virage et de sa vitesse avec un petit réseau de neurones. Une créature assez nourrie fait un petit qui hérite de son réseau, légèrement muté. Il n'y a ni générations, ni fonction de score : la nourriture, les poisons, les obstacles et les prédateurs décident seuls de qui se reproduit.
+
+Le projet sert à **activer un mécanisme évolutif à la fois et à mesurer ce qu'il produit**, sur plusieurs graines aléatoires, avec des résultats reproductibles.
+
+<table>
+  <tr>
+    <td><img src="docs/images/monde.jpg" alt="Vue d'ensemble du monde : créatures, nourriture, poisons, obstacles, panneaux de population et mini-carte"></td>
+    <td><img src="docs/images/reseau.jpg" alt="Créature suivie avec sa trajectoire, ses capteurs et le graphe de son réseau de neurones"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Le monde, la population et la mini-carte</sub></td>
+    <td align="center"><sub>Une créature suivie, ses capteurs et son réseau</sub></td>
+  </tr>
+</table>
 
 ## Fonctionnalités
 
-- **Évolution continue** : pas de générations. Une créature assez nourrie fait un petit qui hérite de son réseau, muté.
-- **Réseaux configurables** : plusieurs espèces (profils de capteurs et de couches) peuvent partager le monde.
-- **Prédateurs** (facultatif) : une espèce qui ne mange que les autres créatures, avec ses capteurs et ses courbes.
-- **Gène de taille** : coût métabolique selon la loi de Kleiber, modes `actif`, `neutre` ou `fixe`.
-- **Interface pygame** : zoom, suivi de lignée, courbes, graphe du réseau, sauvegarde et reprise.
-- **Expériences sans affichage** : runs multi-graines en parallèle, résultats reproductibles (commit et constantes enregistrés).
+| | |
+|---|---|
+| 🧬 **Évolution continue** | Pas de générations : chaque naissance copie un réseau avec mutation gaussienne. |
+| 🧠 **Réseaux configurables** | Plusieurs espèces (capteurs, couches, mémoire) peuvent partager le monde. |
+| 🦈 **Prédateurs** | Une espèce facultative qui ne mange que les autres créatures, avec ses propres capteurs. |
+| 🌿 **Niches** | Une à quatre sortes de nourriture et un gène de régime : spécialistes et scissions d'espèces. |
+| 📏 **Gène de taille** | Coût métabolique selon la loi de Kleiber, modes `actif`, `neutre` ou `fixe`. |
+| 🖥️ **Interface pygame** | Zoom, suivi de lignée, courbes, graphe du réseau, préréglages, sauvegarde et reprise. |
+| 🧪 **Expériences sans affichage** | Runs multi-graines en parallèle, commit et constantes enregistrés avec chaque résultat. |
+| ⚡ **Rapide** | Grille spatiale et numba (facultatif) : ~1,1 ms par tick pour 400 créatures. |
 
-## Installation
+## Démarrage rapide
+
+Prérequis : Python 3.10 ou plus récent.
 
 ```bash
 git clone https://github.com/Jul1111/EvolutionGame.git
 cd EvolutionGame
 python -m venv .venv && source .venv/bin/activate   # Windows : .venv\Scripts\activate
-pip install -r requirements-dev.txt
+pip install -r requirements.txt                      # jeu seul (numba inclus, facultatif)
+python main.py
 ```
 
-## Utilisation
-
-```bash
-python main.py          # lancer la simulation
-python -m pytest        # tests (~ 20 s)
-python -m pytest --cov  # + couverture (échoue sous 80 %)
-mypy .                  # types (mode standard)
-```
-
-Lancer une expérience sans affichage :
-
-```bash
-python -m experiments.run --name essai --seeds 1 2 3 4 --ticks 120000
-python -m experiments.summary experiments/results/<run>
-python -m experiments.run --name cout --varie ENERGY_MOVE_COST=0.015,0.06   # un run par valeur, barre globale
-python -m experiments.lot "--name a ..." "--name b ..."   # runs différents à la suite, barre globale
-python -m experiments.progress --suivre   # barre d'avancement des lots et runs en cours
-python -m experiments.pause            # pause des expériences en cours (reprise : python -m experiments.pause reprise)
-```
-
-Les résultats sont écrits dans `experiments/results/<date>_<nom>/`. Méthode, autres outils d'analyse et résultats obtenus : [docs/experiences.md](docs/experiences.md).
+Au lancement, l'écran d'accueil propose de reprendre la dernière partie, de charger une population sauvegardée ou de lancer une nouvelle simulation à partir d'un des six [préréglages](presets/) (Facile, Équitable, Dur, Compliqué, Niches, Prédateurs). La partie en cours est gardée à la fermeture et toutes les 5 minutes.
 
 ## Commandes
 
@@ -75,9 +88,22 @@ Liste complète et détail des menus : [docs/interface.md](docs/interface.md).
 | Reproduction | À 120 d'énergie : un petit à 50, mutation gaussienne (σ = 0,1) |
 | Mort | Faim ou vieillesse (100 s) |
 
-Toutes les constantes sont dans `config.py`. Règles détaillées, gène de taille et espèces : [docs/fonctionnement.md](docs/fonctionnement.md).
+Toutes les constantes sont dans [`config.py`](config.py). Règles détaillées, gène de taille et espèces : [docs/fonctionnement.md](docs/fonctionnement.md).
 
-## Ce qu'on a appris
+## Expériences sans affichage
+
+```bash
+python -m experiments.run --name essai --seeds 1 2 3 4 --ticks 120000
+python -m experiments.summary experiments/results/<run>
+python -m experiments.run --name cout --varie ENERGY_MOVE_COST=0.015,0.06   # un run par valeur
+python -m experiments.lot "--name a ..." "--name b ..."                     # plusieurs runs à la suite
+python -m experiments.progress --suivre                                     # avancement des runs en cours
+python -m experiments.pause                                                 # pause (reprise : ... pause reprise)
+```
+
+Les résultats sont écrits dans `experiments/results/<date>_<nom>/`. Les `timeline.csv` bruts ne sont pas versionnés : ceux des expériences publiées sont dans la release [`resultats-bruts-2026-11`](https://github.com/Jul1111/EvolutionGame/releases/tag/resultats-bruts-2026-11). Méthode et analyses : [docs/experiences.md](docs/experiences.md).
+
+## Résultats
 
 Résultats sur 8 à 16 graines par condition ; résumé par thème puis détails et limites dans [docs/experiences.md](docs/experiences.md) :
 
@@ -92,42 +118,66 @@ Résultats sur 8 à 16 graines par condition ; résumé par thème puis détails
 - **La complexité vient du temps, pas de la taille du cerveau** : sur un million de ticks, la non-linéarité des réseaux triple puis plafonne ; des réseaux 2 à 3 fois plus gros ne sont pas plus complexes.
 - **Les réglages ne s'additionnent pas** : chacun pris seul reste vivable, mais combiner peu de nourriture, repousse lente et poison éteint tout. Quatre préréglages validés (Facile, Équitable, Dur, Compliqué, dossier `presets/`) sont proposés en tête du panneau Paramètres.
 
-## Structure
+## Architecture
 
 ```
-main.py        Point d'entrée
-app/           Boucle pygame, commandes, réglages (App assemble des composants : Session, Commands, Events, Frame...)
-config.py      Constantes (seule référence)
-core/          Monde, créatures, capteurs, physique
-brain/         Réseau de neurones et profils d'espèces
-evolution/     Naissances, morts, mutation
-experiments/   Runs multi-graines et analyses
-docs/          Documentation détaillée
-rendering/     Affichage : world/ (scène, sprites), ui/ (HUD, menus), backend/ (processeur, carte graphique)
-tests/         Tests pytest
+EvolutionGame/
+├── main.py          Point d'entrée du jeu
+├── config.py        Constantes (seule référence)
+├── app/             Boucle pygame : Session, Commands, Events, Frame, réglages
+├── core/            Monde, créatures, capteurs, physique, grille spatiale, noyaux numba
+├── brain/           Réseau de neurones et profils d'espèces
+├── evolution/       Naissances, morts, mutation, sauvegarde des populations
+├── rendering/       world/ (scène, sprites), ui/ (HUD, menus), backend/ (processeur, carte graphique)
+├── experiments/     Runs multi-graines, lots, analyses et résultats
+├── presets/         Préréglages validés
+├── docs/            Documentation détaillée
+└── tests/           Tests pytest
 ```
+
+## Développement
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest          # tests (quelques minutes)
+python -m pytest --cov    # + couverture (échoue sous 80 %)
+ruff check .              # lint
+mypy .                    # types
+```
+
+La CI GitHub Actions lance lint, types et tests sur Python 3.10 et 3.14 à chaque push et pull request.
 
 ## Feuille de route
 
 - [x] Évolution continue par sélection naturelle
 - [x] Gène de taille
 - [x] Mesure de l'exploration, espèces faim / bruit / mémoire, duels d'espèces
-- [x] Duels : quelle aide à explorer l'emporte ? Aucune : faim, bruit et mémoire ne battent pas `complet` (rejeux et duels croisés : faim et bruit neutres, mémoire handicapante), le vainqueur dépend surtout des lignées
+- [x] Duels : aucune aide à explorer ne bat l'espèce de base, le vainqueur dépend surtout des lignées
+- [x] Prédation : espèce prédatrice, capteurs proie et prédateur, cycles, fuite et poursuite
+- [x] Niches : plusieurs sortes de nourriture, gène de régime, scission d'espèces
 - [ ] Étude du gène de taille (actif contre neutre)
 - [ ] Reproduction à deux parents
 - [ ] Environnement changeant
-- [x] Prédation : espèce prédatrice, capteurs proie et prédateur, cycles, fuite et poursuite (coexistence durable encore rare)
 - [ ] Signaux, apprentissage et transmission
+
+## Limites connues
+
+- Mémoire seulement pour l'espèce `complet_memoire` (2 cellules), pas encore étudiée.
+- Performances : ~1,1 ms par tick en 1×1 (400 créatures) et ~2,2 ms en 2×2 (~1 350). Sans numba, mêmes résultats en numpy, environ deux fois plus lent. Détails : section « Optimisation du calcul » de [docs/experiences.md](docs/experiences.md).
+
+## Documentation
+
+| Document | Contenu |
+|---|---|
+| [docs/fonctionnement.md](docs/fonctionnement.md) | Règles de la simulation, gène de taille, espèces |
+| [docs/interface.md](docs/interface.md) | Toutes les commandes et les menus |
+| [docs/experiences.md](docs/experiences.md) | Méthode, résultats détaillés et limites |
+| [docs/contribuer.md](docs/contribuer.md) | Où ajouter un capteur, une espèce, un réglage |
 
 ## Contribuer
 
 Un mécanisme à la fois, validé sur 4 graines minimum. Voir [docs/contribuer.md](docs/contribuer.md).
 
-## Limites connues
-
-- Mémoire seulement pour l'espèce `complet_memoire` (2 cellules), pas encore étudiée.
-- Performances : un tick coûte ~1,1 ms en 1×1 (400 créatures) et ~2,2 ms en 2×2 (~1 350), grâce à une grille spatiale et à numba (facultatif : sans lui, mêmes résultats en numpy, environ deux fois plus lent). Détails : section « Optimisation du calcul » de [docs/experiences.md](docs/experiences.md).
-
 ## Licence
 
-MIT. Voir [LICENSE](LICENSE).
+Distribué sous licence MIT. Voir [LICENSE](LICENSE).

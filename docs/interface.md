@@ -35,7 +35,7 @@
 - **Menu Réseau** : espèces des fondateurs, appliquées au prochain départ de zéro.
 - **Menu Sauvegarde** : sauvegarder la population, charger la dernière sauvegardée, nouvelle simulation (ouvre l'écran de réglages).
 - **Extinction** : la simulation se met en pause avec un message. Repartir de zéro ou charger une population.
-- À la fermeture, la population est gardée (`saves/autosave.npz`) et proposée au lancement suivant (bouton «Reprendre»). Après une extinction, il n'y a rien à garder.
+- À la fermeture, la population est gardée (`saves/autosave.npz`) et proposée au lancement suivant (bouton «Reprendre»). Elle y est aussi écrite toutes les 5 minutes de partie (`AUTOSAVE_MINUTES`, 0 pour désactiver) : un plantage en perd au plus autant. Après une extinction, il n'y a rien à garder. Un fichier de population abîmé n'est pas proposé, et le charger affiche seulement un message.
 
 
 ## Rendu par la carte graphique
