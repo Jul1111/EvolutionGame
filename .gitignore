@@ -11,7 +11,7 @@ build/
 saves/
 # Experiments: run.json, CSV and summaries are kept in git, genome saves (binary) are not
 experiments/results/**/*.npz
-# Raw per-seed timelines: archived in a GitHub release (see docs/experiences.md), not in git
+# Raw per-seed timelines: archived on the donnees-brutes branch (see docs/experiences.md), not in git
 experiments/results/**/timeline.csv
 .pytest_cache/
 graphify-out/

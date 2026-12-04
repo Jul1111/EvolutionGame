@@ -101,7 +101,7 @@ python -m experiments.progress --suivre                                     # av
 python -m experiments.pause                                                 # pause (reprise : ... pause reprise)
 ```
 
-Les résultats sont écrits dans `experiments/results/<date>_<nom>/`. Les `timeline.csv` bruts ne sont pas versionnés : ceux des expériences publiées sont dans la release [`resultats-bruts-2026-11`](https://github.com/Jul1111/EvolutionGame/releases/tag/resultats-bruts-2026-11). Méthode et analyses : [docs/experiences.md](docs/experiences.md).
+Les résultats sont écrits dans `experiments/results/<date>_<nom>/`. Les `timeline.csv` bruts ne sont pas versionnés : ceux des expériences publiées sont dans la branche [`donnees-brutes`](https://github.com/Jul1111/EvolutionGame/tree/donnees-brutes). Méthode et analyses : [docs/experiences.md](docs/experiences.md).
 
 ## Résultats
 
