@@ -3,7 +3,7 @@ import os
 import time
 
 from brain.profiles import PROFILES
-from evolution.continuous import (ContinuousSimulation, save_population, load_population, snapshot_path,
+from evolution.continuous import (ContinuousSimulation, save_population, read_population, snapshot_path,
                                   autosave_path, populations_dir, latest_snapshot)
 from rendering.ui.startmenu import StartMenu
 from utils.timefmt import format_time
@@ -21,6 +21,7 @@ class Session:
         # Behind the setup screen, a preview world (nothing written to timeline.csv)
         self.sim = ContinuousSimulation(rng, cfg=cfg)
         self.last_saved = None   # Path of the last saved population, or None
+        self.next_autosave = time.monotonic() + cfg.AUTOSAVE_MINUTES * 60   # Real time of the next periodic save
 
     @property
     def world(self):
@@ -73,7 +74,11 @@ class Session:
 
     def _resume_autosave(self):
         """Start from the population kept when the game was last closed, with its timeline."""
-        founders, tick = load_population(autosave_path(self.cfg), with_tick=True)
+        loaded = read_population(autosave_path(self.cfg), with_tick=True)
+        if loaded is None:
+            self.overlay.toast("Population de reprise illisible (saves/autosave.npz) : nouvelle simulation à lancer")
+            return False
+        founders, tick = loaded
         if not founders:
             return False
         self.settings.apply_pending()
@@ -106,8 +111,10 @@ class Session:
 
     def load_last_population(self):
         if self.last_saved and os.path.exists(self.last_saved):
-            founders = load_population(self.last_saved)
-            if founders:
+            founders = read_population(self.last_saved)
+            if founders is None:
+                self.overlay.toast(f"Fichier illisible : {os.path.basename(self.last_saved)}")
+            elif founders:
                 self.restart(founders)
                 self.overlay.toast(f"Population chargée : {os.path.basename(self.last_saved)}")
         else:
@@ -136,8 +143,10 @@ class Session:
         if not os.path.exists(path):   # Deleted since the list was made
             self.overlay.toast(f"Fichier introuvable : {os.path.basename(path)}")
             return
-        founders = load_population(path)
-        if founders:
+        founders = read_population(path)
+        if founders is None:
+            self.overlay.toast(f"Fichier illisible : {os.path.basename(path)}")
+        elif founders:
             self.restart(founders)
             self.last_saved = path
             self.overlay.start = None
@@ -157,6 +166,19 @@ class Session:
         self.settings.discard_pending()
         self._close_setup()
         self.state.paused = False
+
+    def autosave_due(self, now=None):
+        """Periodic save (cfg.AUTOSAVE_MINUTES) of a running population to saves/autosave.npz, the file Continuer
+        reloads: a crash loses at most that much. Nothing during the setup screen or after an extinction."""
+        minutes = self.cfg.AUTOSAVE_MINUTES
+        now = time.monotonic() if now is None else now
+        if minutes <= 0 or now < self.next_autosave:
+            return False
+        self.next_autosave = now + minutes * 60
+        if self.state.setup is not None or self.sim.extinct or not self.world.creatures:
+            return False
+        save_population(self.sim, autosave_path(self.cfg))
+        return True
 
     def save_on_exit(self):
         """The population is kept for the next launch (LOAD_ON_START). After an extinction there is nothing to keep.

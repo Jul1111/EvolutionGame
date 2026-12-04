@@ -13,6 +13,7 @@ import math
 import os
 import statistics
 import time
+import zipfile
 
 import numpy as np
 
@@ -423,6 +424,16 @@ def load_population(path, with_tick=False):
                 founders[name] = [(g, float(sz)) for g, sz in zip(genomes, sizes)]
         tick = int(data["tick"]) if "tick" in data.files else 0
     return (founders, tick) if with_tick else founders
+
+
+def read_population(path, with_tick=False):
+    """load_population for the game: None (message printed) if the file is unreadable (corrupt, truncated, not a
+    population), so a bad save never stops the game."""
+    try:
+        return load_population(path, with_tick)
+    except (OSError, ValueError, KeyError, EOFError, zipfile.BadZipFile) as err:
+        print(f"{os.path.basename(path)} : fichier de population illisible ({err})")
+        return None
 
 
 def populations_dir(cfg=config):

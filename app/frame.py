@@ -123,6 +123,7 @@ class Frame:
                             1 if state.step_request else
                             0 if state.paused else speed)
             ran = self._run_ticks(ticks_to_run)
+            self.session.autosave_due()
 
             draw_start = time.perf_counter()   # From here to the flip: drawing (measured for the simulation budget)
             self._draw(speed, ran, ticks_to_run)
